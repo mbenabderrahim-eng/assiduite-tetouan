@@ -1,0 +1,592 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Assiduité — BU MyOpla Tétouan</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600&family=DM+Mono:wght@400;500&display=swap">
+<style>
+/* ── Reset & base ── */
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+:root {
+  --bg:        #F7F6F3;
+  --surface:   #FFFFFF;
+  --surface2:  #F0EEE9;
+  --border:    #E2DED6;
+  --border2:   #CCC8BF;
+  --text:      #1A1916;
+  --text2:     #6B6760;
+  --text3:     #A09C97;
+  --teal:      #0F6E56;
+  --teal-l:    #E1F5EE;
+  --amber:     #854F0B;
+  --amber-l:   #FAEEDA;
+  --red:       #A32D2D;
+  --red-l:     #FCEBEB;
+  --blue:      #185FA5;
+  --blue-l:    #E6F1FB;
+  --gray:      #5F5E5A;
+  --gray-l:    #F1EFE8;
+  --radius:    10px;
+  --radius-sm: 6px;
+  --shadow:    0 1px 3px rgba(0,0,0,.06), 0 1px 2px rgba(0,0,0,.04);
+}
+body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--text); font-size: 15px; line-height: 1.5; min-height: 100vh; }
+
+/* ── Layout ── */
+.shell { max-width: 880px; margin: 0 auto; padding: 0 1.25rem 3rem; }
+
+/* ── Header ── */
+.header { display: flex; align-items: center; justify-content: space-between; padding: 1.25rem 0 1rem; flex-wrap: wrap; gap: .75rem; }
+.header-left { display: flex; align-items: center; gap: .75rem; }
+.logo { width: 36px; height: 36px; background: var(--teal); border-radius: 8px; display: flex; align-items: center; justify-content: center; }
+.logo svg { width: 20px; height: 20px; fill: none; stroke: #fff; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.header h1 { font-size: 17px; font-weight: 600; letter-spacing: -.01em; }
+.header .sub { font-size: 12px; color: var(--text3); font-weight: 400; }
+.date-chip { display: flex; align-items: center; gap: 6px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius-sm); padding: 6px 12px; font-size: 13px; font-weight: 500; color: var(--text2); }
+.date-chip .dot { width: 7px; height: 7px; border-radius: 50%; background: var(--teal); display: inline-block; }
+#date-input { border: none; background: none; font: inherit; color: var(--text); font-size: 13px; font-weight: 500; cursor: pointer; }
+
+/* ── Setup banner ── */
+.setup-banner { background: var(--blue-l); border: 1px solid #B5D4F4; border-radius: var(--radius); padding: 1rem 1.25rem; margin-bottom: 1.25rem; }
+.setup-banner .title { font-weight: 600; font-size: 13px; color: var(--blue); margin-bottom: .35rem; }
+.setup-banner p { font-size: 12px; color: var(--blue); line-height: 1.6; }
+.setup-banner input { width: 100%; margin-top: .6rem; padding: 7px 10px; border: 1px solid #85B7EB; border-radius: var(--radius-sm); font-size: 13px; background: #fff; color: var(--text); font-family: 'DM Mono', monospace; }
+.setup-banner input:focus { outline: 2px solid var(--blue); outline-offset: 1px; }
+
+/* ── Supervisor selector ── */
+.sup-bar { display: flex; align-items: center; gap: 10px; background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .75rem 1rem; margin-bottom: 1rem; flex-wrap: wrap; }
+.sup-bar label { font-size: 13px; font-weight: 500; color: var(--text2); white-space: nowrap; }
+.sup-bar select { flex: 1; min-width: 180px; padding: 6px 10px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font: inherit; font-size: 13px; background: var(--bg); color: var(--text); cursor: pointer; }
+.sup-bar select:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.sup-confirm { font-size: 12px; color: var(--teal); font-weight: 500; padding: 4px 10px; background: var(--teal-l); border-radius: 20px; display: none; }
+
+/* ── Stats row ── */
+.stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(110px, 1fr)); gap: 8px; margin-bottom: 1.25rem; }
+.stat { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); padding: .7rem 1rem; }
+.stat .s-label { font-size: 11px; color: var(--text3); text-transform: uppercase; letter-spacing: .04em; margin-bottom: 3px; }
+.stat .s-val { font-size: 22px; font-weight: 600; }
+.s-green { color: var(--teal); }
+.s-amber { color: var(--amber); }
+.s-red   { color: var(--red); }
+.s-blue  { color: var(--blue); }
+
+/* ── Tabs ── */
+.tabs { display: flex; gap: 4px; margin-bottom: 1rem; background: var(--surface2); border-radius: var(--radius); padding: 4px; }
+.tab { flex: 1; padding: 7px 12px; border: none; border-radius: var(--radius-sm); font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; color: var(--text2); background: none; transition: all .15s; text-align: center; }
+.tab.active { background: var(--surface); color: var(--text); box-shadow: var(--shadow); }
+
+/* ── Toolbar ── */
+.toolbar { display: flex; gap: 8px; margin-bottom: 1rem; flex-wrap: wrap; }
+.toolbar input { flex: 1; min-width: 160px; padding: 8px 12px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font: inherit; font-size: 13px; background: var(--surface); }
+.toolbar input:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.toolbar select { padding: 8px 10px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font: inherit; font-size: 13px; background: var(--surface); color: var(--text2); cursor: pointer; }
+.load-btn { padding: 8px 16px; border: none; border-radius: var(--radius-sm); background: var(--teal); color: #fff; font: inherit; font-size: 13px; font-weight: 500; cursor: pointer; white-space: nowrap; transition: background .15s; }
+.load-btn:hover { background: #0F6E56cc; }
+.load-btn:disabled { background: var(--border2); cursor: not-allowed; }
+
+/* ── Info panel (auto) ── */
+.info-panel { background: var(--gray-l); border: 1px solid var(--border); border-radius: var(--radius); padding: .85rem 1.1rem; margin-bottom: 1rem; font-size: 13px; color: var(--gray); line-height: 1.6; display: none; }
+
+/* ── Section header ── */
+.section-head { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: .06em; color: var(--text3); margin: 1.25rem 0 .6rem; }
+.section-head span { flex: 1; height: 1px; background: var(--border); }
+
+/* ── Employee card ── */
+.emp-card { background: var(--surface); border: 1px solid var(--border); border-radius: var(--radius); margin-bottom: 6px; transition: border-color .15s; overflow: hidden; }
+.emp-card:hover { border-color: var(--border2); }
+.emp-card.is-off { opacity: .55; }
+.card-main { display: grid; grid-template-columns: 40px 1fr auto; gap: 12px; align-items: center; padding: .8rem 1rem; }
+.avatar { width: 38px; height: 38px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 600; flex-shrink: 0; }
+.av-teal   { background: var(--teal-l);  color: var(--teal); }
+.av-blue   { background: var(--blue-l);  color: var(--blue); }
+.av-amber  { background: var(--amber-l); color: var(--amber); }
+.emp-name { font-size: 14px; font-weight: 500; }
+.emp-meta { font-size: 12px; color: var(--text2); margin-top: 1px; }
+.emp-plan { font-size: 11px; color: var(--text3); margin-top: 2px; font-family: 'DM Mono', monospace; }
+.card-right { display: flex; align-items: center; gap: 8px; }
+.badge { font-size: 11px; font-weight: 500; padding: 3px 9px; border-radius: 20px; white-space: nowrap; }
+.b-present { background: var(--teal-l);  color: var(--teal); }
+.b-late    { background: var(--amber-l); color: var(--amber); }
+.b-absent  { background: var(--red-l);   color: var(--red); }
+.b-off     { background: var(--gray-l);  color: var(--gray); }
+.b-pending { background: var(--blue-l);  color: var(--blue); }
+.b-auto    { background: var(--gray-l);  color: var(--gray); font-family: 'DM Mono', monospace; }
+
+/* ── Entry row ── */
+.entry-row { display: flex; align-items: center; gap: 6px; padding: 0 1rem .85rem; flex-wrap: wrap; }
+.time-inp { width: 100px; padding: 6px 9px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font-family: 'DM Mono', monospace; font-size: 13px; background: var(--bg); color: var(--text); text-align: center; }
+.time-inp:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.status-sel { padding: 6px 9px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font: inherit; font-size: 12px; background: var(--bg); color: var(--text); cursor: pointer; }
+.status-sel:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.comm-inp { flex: 1; min-width: 120px; padding: 6px 9px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font: inherit; font-size: 12px; background: var(--bg); color: var(--text); }
+.comm-inp:focus { outline: 2px solid var(--teal); outline-offset: 1px; }
+.save-btn { padding: 6px 14px; border: 1px solid var(--border2); border-radius: var(--radius-sm); font: inherit; font-size: 12px; font-weight: 500; background: var(--surface); color: var(--text2); cursor: pointer; white-space: nowrap; transition: all .15s; }
+.save-btn:hover { background: var(--teal-l); border-color: var(--teal); color: var(--teal); }
+.save-btn.ok { background: var(--teal-l); border-color: var(--teal); color: var(--teal); }
+.save-btn.err { background: var(--red-l); border-color: var(--red); color: var(--red); }
+.save-btn:disabled { opacity: .5; cursor: not-allowed; }
+
+/* ── Empty / loading ── */
+.placeholder { text-align: center; padding: 3rem 1rem; color: var(--text3); font-size: 14px; }
+.placeholder .icon { font-size: 36px; margin-bottom: .5rem; }
+.spinner { display: inline-block; width: 18px; height: 18px; border: 2px solid var(--border2); border-top-color: var(--teal); border-radius: 50%; animation: spin .7s linear infinite; vertical-align: middle; margin-right: 6px; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* ── Footer note ── */
+.footer { text-align: center; font-size: 11px; color: var(--text3); margin-top: 2rem; }
+</style>
+</head>
+<body>
+<div class="shell">
+
+  <!-- ── HEADER ── -->
+  <div class="header">
+    <div class="header-left">
+      <div class="logo">
+        <svg viewBox="0 0 24 24"><path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/></svg>
+      </div>
+      <div>
+        <h1>Assiduité Tétouan</h1>
+        <div class="sub">BU MyOpla — Interface de saisie</div>
+      </div>
+    </div>
+    <div class="date-chip">
+      <span class="dot"></span>
+      <input type="date" id="date-input" aria-label="Date de saisie">
+      <span id="day-label" style="color:var(--text3);font-size:11px;margin-left:2px"></span>
+    </div>
+  </div>
+
+  <!-- ── SETUP BANNER ── -->
+  <div class="setup-banner" id="setup-banner">
+    <div class="title">⚙️ Configuration initiale — URL du script Google Sheets</div>
+    <p>Collez ci-dessous l'URL de déploiement de votre Google Apps Script. Elle ne sera demandée qu'une seule fois et mémorisée dans votre navigateur.</p>
+    <input type="text" id="script-url-input" placeholder="https://script.google.com/macros/s/…/exec" autocomplete="off">
+    <div style="display:flex;gap:8px;margin-top:.5rem">
+      <button onclick="saveScriptUrl()" style="padding:6px 14px;background:var(--blue);color:#fff;border:none;border-radius:6px;font:inherit;font-size:13px;cursor:pointer">Enregistrer</button>
+      <button onclick="document.getElementById('setup-banner').style.display='none'" style="padding:6px 14px;background:none;border:1px solid var(--border2);border-radius:6px;font:inherit;font-size:13px;cursor:pointer;color:var(--text2)">Masquer</button>
+    </div>
+  </div>
+
+  <!-- ── SUPERVISOR SELECTOR ── -->
+  <div class="sup-bar">
+    <label for="sup-sel">👤 Connecté en tant que :</label>
+    <select id="sup-sel" onchange="onSupChange()">
+      <option value="">— Sélectionner le superviseur —</option>
+    </select>
+    <span class="sup-confirm" id="sup-confirm">✓ Filtre actif</span>
+    <button class="load-btn" onclick="loadData()" id="load-btn">Charger les données</button>
+  </div>
+
+  <!-- ── STATS ── -->
+  <div class="stats" id="stats-row">
+    <div class="stat"><div class="s-label">Présents</div><div class="s-val s-green" id="s-present">—</div></div>
+    <div class="stat"><div class="s-label">Retards</div><div class="s-val s-amber" id="s-late">—</div></div>
+    <div class="stat"><div class="s-label">Absences</div><div class="s-val s-red" id="s-absent">—</div></div>
+    <div class="stat"><div class="s-label">À saisir</div><div class="s-val s-blue" id="s-pending">—</div></div>
+    <div class="stat"><div class="s-label">Total équipe</div><div class="s-val" id="s-total">—</div></div>
+  </div>
+
+  <!-- ── TABS ── -->
+  <div class="tabs">
+    <button class="tab active" id="tab-m" onclick="switchTab('manuel')">✏️ Validation manuelle</button>
+    <button class="tab" id="tab-a" onclick="switchTab('auto')">🤖 Validation automatique</button>
+  </div>
+
+  <!-- ── AUTO INFO PANEL ── -->
+  <div class="info-panel" id="auto-panel">
+    Les employés en <strong>validation automatique</strong> sont gérés via l'onglet <em>Extractions</em>. Leurs heures d'arrivée sont importées automatiquement — aucune saisie manuelle n'est requise.
+  </div>
+
+  <!-- ── TOOLBAR ── -->
+  <div class="toolbar">
+    <input type="text" id="search" placeholder="Rechercher nom, matricule, service…" oninput="renderList()">
+    <select id="f-service" onchange="renderList()"><option value="">Tous les services</option></select>
+    <select id="f-status" onchange="renderList()">
+      <option value="">Tous les statuts</option>
+      <option value="Présence">Présence</option>
+      <option value="Retard">Retard</option>
+      <option value="Absence">Absence</option>
+      <option value="OFF">OFF</option>
+      <option value="pending">Non saisi</option>
+    </select>
+  </div>
+
+  <!-- ── EMPLOYEE LIST ── -->
+  <div id="list">
+    <div class="placeholder">
+      <div class="icon">📋</div>
+      Sélectionnez une date et cliquez sur <strong>Charger les données</strong> pour commencer.
+    </div>
+  </div>
+
+  <div class="footer">Interface Assiduité — BU MyOpla Tétouan &nbsp;·&nbsp; Les saisies sont enregistrées directement dans Google Sheets</div>
+</div>
+
+<script>
+// ── Config ──────────────────────────────────────────────────────────
+var SCRIPT_URL_KEY = "myopla_script_url";
+var DATA_KEY       = "myopla_last_data";
+var DATE_KEY       = "myopla_last_date";
+
+var allEmployees = [];   // full dataset for today
+var currentTab   = "manuel";
+
+// ── Init ────────────────────────────────────────────────────────────
+(function init() {
+  // Set today's date
+  var today = new Date();
+  var pad = n => String(n).padStart(2, "0");
+  var iso = today.getFullYear() + "-" + pad(today.getMonth()+1) + "-" + pad(today.getDate());
+  document.getElementById("date-input").value = iso;
+  updateDayLabel(today);
+
+  // Show/hide setup banner based on saved URL
+  var savedUrl = localStorage.getItem(SCRIPT_URL_KEY);
+  if (savedUrl) {
+    document.getElementById("script-url-input").value = savedUrl;
+    document.getElementById("setup-banner").style.display = "none";
+  }
+
+  // Try to restore cached data for today
+  var cachedDate = localStorage.getItem(DATE_KEY);
+  if (cachedDate === iso) {
+    var cached = localStorage.getItem(DATA_KEY);
+    if (cached) {
+      try {
+        allEmployees = JSON.parse(cached);
+        populateFilters();
+        loadSupervisors();
+        renderList();
+        updateStats();
+      } catch(e) {}
+    }
+  }
+
+  document.getElementById("date-input").addEventListener("change", function() {
+    var d = new Date(this.value + "T00:00:00");
+    updateDayLabel(d);
+    allEmployees = [];
+    renderList();
+    updateStats();
+  });
+})();
+
+function updateDayLabel(d) {
+  var days = ["Dimanche","Lundi","Mardi","Mercredi","Jeudi","Vendredi","Samedi"];
+  document.getElementById("day-label").textContent = days[d.getDay()];
+}
+
+// ── Script URL ───────────────────────────────────────────────────────
+function getScriptUrl() { return localStorage.getItem(SCRIPT_URL_KEY) || ""; }
+
+function saveScriptUrl() {
+  var url = document.getElementById("script-url-input").value.trim();
+  if (!url) { alert("Veuillez entrer une URL valide."); return; }
+  localStorage.setItem(SCRIPT_URL_KEY, url);
+  document.getElementById("setup-banner").style.display = "none";
+  loadSupervisors();
+}
+
+// ── Supervisor list ──────────────────────────────────────────────────
+function loadSupervisors() {
+  var url = getScriptUrl();
+  if (!url) return;
+  fetch(url + "?action=getSupervisors")
+    .then(r => r.json())
+    .then(data => {
+      if (!data.superviseurs) return;
+      var sel = document.getElementById("sup-sel");
+      // clear existing options except first
+      while (sel.options.length > 1) sel.remove(1);
+      data.superviseurs.forEach(s => {
+        var o = document.createElement("option");
+        o.value = s; o.textContent = s;
+        sel.appendChild(o);
+      });
+    })
+    .catch(() => {});
+}
+
+function onSupChange() {
+  var val = document.getElementById("sup-sel").value;
+  document.getElementById("sup-confirm").style.display = val ? "inline-block" : "none";
+  renderList();
+}
+
+// ── Load data from sheet ─────────────────────────────────────────────
+function loadData() {
+  var url = getScriptUrl();
+  if (!url) {
+    document.getElementById("setup-banner").style.display = "block";
+    return;
+  }
+  var dateIso = document.getElementById("date-input").value;
+  if (!dateIso) { alert("Veuillez sélectionner une date."); return; }
+
+  // Convert YYYY-MM-DD → DD/MM/YYYY for the sheet
+  var parts = dateIso.split("-");
+  var dateSheet = parts[2] + "/" + parts[1] + "/" + parts[0];
+
+  var btn = document.getElementById("load-btn");
+  btn.disabled = true;
+  btn.innerHTML = '<span class="spinner"></span>Chargement…';
+
+  document.getElementById("list").innerHTML = '<div class="placeholder"><span class="spinner"></span> Connexion à Google Sheets…</div>';
+
+  fetch(url + "?action=getEmployees&date=" + encodeURIComponent(dateSheet))
+    .then(r => r.json())
+    .then(data => {
+      btn.disabled = false;
+      btn.textContent = "Charger les données";
+      if (data.error) { showError(data.error); return; }
+      allEmployees = data.employees || [];
+      // Cache it
+      localStorage.setItem(DATA_KEY, JSON.stringify(allEmployees));
+      localStorage.setItem(DATE_KEY, dateIso);
+      populateFilters();
+      loadSupervisors();
+      renderList();
+      updateStats();
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.textContent = "Charger les données";
+      showError("Impossible de joindre le script : " + err.message + ". Vérifiez l'URL et les permissions de déploiement.");
+    });
+}
+
+function showError(msg) {
+  document.getElementById("list").innerHTML =
+    '<div class="placeholder" style="color:var(--red)"><div class="icon">⚠️</div>' + msg + '</div>';
+}
+
+// ── Filters ──────────────────────────────────────────────────────────
+function populateFilters() {
+  var svcs = [...new Set(allEmployees.map(e => e.service))].sort();
+  var sel = document.getElementById("f-service");
+  while (sel.options.length > 1) sel.remove(1);
+  svcs.forEach(s => {
+    var o = document.createElement("option");
+    o.value = s; o.textContent = s;
+    sel.appendChild(o);
+  });
+}
+
+// ── Stats ─────────────────────────────────────────────────────────────
+function updateStats() {
+  var active = allEmployees.filter(e => e.planning && e.planning !== "OFF" && e.planning !== "Congé");
+  document.getElementById("s-present").textContent = active.filter(e => e.statut === "Présence").length;
+  document.getElementById("s-late").textContent    = active.filter(e => e.statut && e.statut.startsWith("Retard")).length;
+  document.getElementById("s-absent").textContent  = active.filter(e => e.statut === "Absence").length;
+  var pending = allEmployees.filter(e =>
+    e.categorie && e.categorie.toLowerCase().includes("manuelle") &&
+    e.planning && e.planning !== "OFF" && e.planning !== "Congé" &&
+    (!e.arrivee || e.arrivee === "")
+  ).length;
+  document.getElementById("s-pending").textContent = pending;
+  document.getElementById("s-total").textContent   = allEmployees.length;
+}
+
+// ── Tab switch ────────────────────────────────────────────────────────
+function switchTab(t) {
+  currentTab = t;
+  document.getElementById("tab-m").classList.toggle("active", t === "manuel");
+  document.getElementById("tab-a").classList.toggle("active", t === "auto");
+  document.getElementById("auto-panel").style.display = t === "auto" ? "block" : "none";
+  renderList();
+}
+
+// ── Render ────────────────────────────────────────────────────────────
+function renderList() {
+  var q     = (document.getElementById("search").value || "").toLowerCase();
+  var fSvc  = document.getElementById("f-service").value;
+  var fSt   = document.getElementById("f-status").value;
+  var fSup  = document.getElementById("sup-sel").value;
+  var cat   = currentTab === "manuel" ? "manuelle" : "automatique";
+
+  var items = allEmployees.filter(e => {
+    var eCat = (e.categorie || "").toLowerCase();
+    if (!eCat.includes(cat)) return false;
+    if (q && !(e.nom.toLowerCase().includes(q) || (e.matricule||"").toLowerCase().includes(q) || (e.service||"").toLowerCase().includes(q))) return false;
+    if (fSvc && e.service !== fSvc) return false;
+    if (fSup && e.superviseur !== fSup) return false;
+    if (fSt) {
+      if (fSt === "pending") { if (!(!e.arrivee && e.planning && e.planning !== "OFF" && e.planning !== "Congé")) return false; }
+      else if (fSt === "Retard") { if (!(e.statut && e.statut.startsWith("Retard"))) return false; }
+      else { if (e.statut !== fSt) return false; }
+    }
+    return true;
+  });
+
+  if (!items.length) {
+    document.getElementById("list").innerHTML = allEmployees.length === 0
+      ? '<div class="placeholder"><div class="icon">📋</div>Cliquez sur <strong>Charger les données</strong> pour afficher la liste de la journée.</div>'
+      : '<div class="placeholder"><div class="icon">🔍</div>Aucun résultat ne correspond aux filtres sélectionnés.</div>';
+    return;
+  }
+
+  // Group by service
+  var groups = {};
+  items.forEach(e => {
+    if (!groups[e.service]) groups[e.service] = [];
+    groups[e.service].push(e);
+  });
+
+  var html = "";
+  Object.keys(groups).sort().forEach(svc => {
+    html += `<div class="section-head">${svc} <span></span> <span style="font-weight:400">${groups[svc].length}</span></div>`;
+    groups[svc].forEach(e => {
+      html += currentTab === "manuel" ? buildManualCard(e) : buildAutoCard(e);
+    });
+  });
+  document.getElementById("list").innerHTML = html;
+}
+
+// ── Avatar & badge helpers ────────────────────────────────────────────
+function initials(name) {
+  return name.split(" ").slice(0, 2).map(p => p[0] || "").join("").toUpperCase();
+}
+function avClass(name) {
+  var p = name.charCodeAt(0) % 3;
+  return ["av-teal", "av-blue", "av-amber"][p];
+}
+function badge(statut) {
+  if (!statut || statut === "") return '<span class="badge b-pending">Non saisi</span>';
+  if (statut === "Présence") return '<span class="badge b-present">Présence</span>';
+  if (statut.startsWith("Retard")) return '<span class="badge b-late">' + statut + '</span>';
+  if (statut === "Absence") return '<span class="badge b-absent">Absence</span>';
+  if (statut === "OFF" || statut === "Congé") return '<span class="badge b-off">' + statut + '</span>';
+  return '<span class="badge b-off">' + statut + '</span>';
+}
+
+// ── Manual card ───────────────────────────────────────────────────────
+function buildManualCard(e) {
+  var isOff = !e.planning || e.planning === "OFF" || e.planning === "Congé";
+  var hasSaved = e.arrivee && e.arrivee !== "";
+
+  var statusOptions = ["Présence","Retard Transport","Retard Conseiller","Retard Outil","Absence","OFF","Congé"]
+    .map(s => `<option value="${s}"${e.statut===s?" selected":""}>${s}</option>`).join("");
+
+  var entryRow = isOff ? "" : `
+    <div class="entry-row">
+      <input class="time-inp" type="time" id="ti-${e.matricule}" value="${e.arrivee||""}" aria-label="Heure d'arrivée">
+      <select class="status-sel" id="ss-${e.matricule}">${statusOptions}</select>
+      <input class="comm-inp" type="text" id="cm-${e.matricule}" placeholder="Commentaire…" value="${e.commentaire||""}">
+      <button class="save-btn${hasSaved?" ok":""}" id="sb-${e.matricule}" onclick="saveEntry('${e.matricule}','${e.planning||""}')">
+        ${hasSaved ? "✓ Enregistré" : "💾 Sauver"}
+      </button>
+    </div>`;
+
+  return `
+  <div class="emp-card${isOff?" is-off":""}">
+    <div class="card-main">
+      <div class="avatar ${avClass(e.nom)}">${initials(e.nom)}</div>
+      <div>
+        <div class="emp-name">${e.nom}</div>
+        <div class="emp-meta">${e.matricule} · ${e.role}</div>
+        <div class="emp-plan">🕐 ${e.planning||"—"}</div>
+      </div>
+      <div class="card-right">${badge(e.statut)}</div>
+    </div>
+    ${entryRow}
+  </div>`;
+}
+
+// ── Auto card ─────────────────────────────────────────────────────────
+function buildAutoCard(e) {
+  var isOff = !e.planning || e.planning === "OFF" || e.planning === "Congé";
+  return `
+  <div class="emp-card${isOff?" is-off":""}">
+    <div class="card-main">
+      <div class="avatar ${avClass(e.nom)}">${initials(e.nom)}</div>
+      <div>
+        <div class="emp-name">${e.nom}</div>
+        <div class="emp-meta">${e.matricule} · ${e.role} · <span style="color:var(--text3)">Sup: ${e.superviseur}</span></div>
+        <div class="emp-plan">🕐 ${e.planning||"—"}${e.arrivee?' &nbsp;→&nbsp; <strong>'+e.arrivee+'</strong>':""}</div>
+      </div>
+      <div class="card-right">
+        <span class="badge b-auto">auto</span>
+        ${badge(e.statut)}
+      </div>
+    </div>
+  </div>`;
+}
+
+// ── Save ──────────────────────────────────────────────────────────────
+function saveEntry(matricule, planning) {
+  var url = getScriptUrl();
+  if (!url) { alert("Veuillez d'abord configurer l'URL du script Apps Script."); return; }
+
+  var dateIso = document.getElementById("date-input").value;
+  var parts   = dateIso.split("-");
+  var dateSheet = parts[2] + "/" + parts[1] + "/" + parts[0];
+
+  var ti = document.getElementById("ti-" + matricule);
+  var ss = document.getElementById("ss-" + matricule);
+  var cm = document.getElementById("cm-" + matricule);
+  var btn = document.getElementById("sb-" + matricule);
+  var superviseur = document.getElementById("sup-sel").value;
+
+  if (!ti || !ti.value) { alert("Veuillez saisir une heure d'arrivée."); return; }
+
+  var arrivee    = ti.value;   // HH:MM
+  var statut     = ss ? ss.value : autoStatus(planning, arrivee);
+  var commentaire = cm ? cm.value : "";
+
+  btn.disabled = true;
+  btn.textContent = "⏳ Envoi…";
+
+  var params = new URLSearchParams({
+    action: "saveArrival",
+    date: dateSheet,
+    matricule: matricule,
+    arrivee: arrivee,
+    statut: statut,
+    commentaire: commentaire,
+    superviseur: superviseur
+  });
+
+  fetch(url + "?" + params.toString())
+    .then(r => r.json())
+    .then(data => {
+      btn.disabled = false;
+      if (data.success) {
+        btn.textContent = "✓ Enregistré";
+        btn.classList.add("ok");
+        btn.classList.remove("err");
+        // Update local state
+        var emp = allEmployees.find(e => e.matricule === matricule);
+        if (emp) { emp.arrivee = arrivee; emp.statut = statut; emp.commentaire = commentaire; }
+        localStorage.setItem(DATA_KEY, JSON.stringify(allEmployees));
+        updateStats();
+      } else {
+        btn.textContent = "⚠️ Erreur";
+        btn.classList.add("err");
+        console.error(data.error);
+      }
+    })
+    .catch(err => {
+      btn.disabled = false;
+      btn.textContent = "⚠️ Erreur réseau";
+      btn.classList.add("err");
+      console.error(err);
+    });
+}
+
+// ── Auto-status helper ────────────────────────────────────────────────
+function autoStatus(planning, arrivee) {
+  if (!planning || planning === "OFF") return "OFF";
+  if (planning === "Congé") return "Congé";
+  if (!arrivee) return "";
+  var m = planning.match(/(\d+)h(\d+)?/);
+  if (!m) return "Présence";
+  var planH = parseInt(m[1]), planM = m[2] ? parseInt(m[2]) : 0;
+  var p = arrivee.split(":"); var arrH = parseInt(p[0]), arrM = parseInt(p[1]||"0");
+  return (arrH*60+arrM) > (planH*60+planM) ? "Retard" : "Présence";
+}
+</script>
+</body>
+</html>
